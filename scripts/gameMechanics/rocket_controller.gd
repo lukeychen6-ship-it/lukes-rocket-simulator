@@ -6,6 +6,7 @@ class_name RocketController
 @onready var spring_arm: SpringArm3D = get_parent().get_node("SpringArm3D")
 @onready var fuel_info_label = get_tree().get_root().find_child("FuelInfoLabel", true, false)
 @onready var sound_manager = get_tree().get_root().find_child("SoundManager", true, false)
+@onready var build_manager = get_tree().get_root().find_child("BuildManager", true, false)
 
 var was_thrusting := false
 var is_launched: bool = false
@@ -130,6 +131,9 @@ func _physics_process(_delta: float) -> void:
 var has_launched := false  # separate from is_launched to track post-launch state
 
 func launch_rocket() -> void:
+	if build_manager.engine_count == 0:
+		print("ERROR: Must have at least one engine")
+		return
 	is_launched = true
 	has_launched = true
 	print("Parts count: ", parts.size())

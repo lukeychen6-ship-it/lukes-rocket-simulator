@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dk4hylpjjpiwk"]
 
-[ext_resource type="Script" uid="uid://c3psn0i6alfd3" path="res://scripts/part.gd" id="1_k7fso"]
-[ext_resource type="PackedScene" uid="uid://5vxng7w3shgu" path="res://EngineComponent.tscn" id="2_ifnxs"]
+[ext_resource type="Script" uid="uid://c3psn0i6alfd3" path="res://scripts/gameMechanics/part.gd" id="1_k7fso"]
+[ext_resource type="PackedScene" uid="uid://5vxng7w3shgu" path="res://scenes/EngineComponent.tscn" id="2_ifnxs"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_6kawv"]
 friction = 0.3
@@ -33,9 +33,6 @@ shape = SubResource("CylinderShape3D_ifnxs")
 
 [node name="TopAttachment" type="Marker3D" parent="." unique_id=1929932963]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-
-[node name="BottomAttachment" type="Marker3D" parent="." unique_id=1692187880]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0)
 
 [node name="Nozzle" type="MeshInstance3D" parent="." unique_id=1492544559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)

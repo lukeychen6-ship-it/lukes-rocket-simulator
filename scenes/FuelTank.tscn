@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://dssoqo4ivgugy"]
+[gd_scene format=3 uid="uid://byh0vvkflj2ya"]
 
-[ext_resource type="Script" uid="uid://c3psn0i6alfd3" path="res://scripts/part.gd" id="1_rnalf"]
+[ext_resource type="Script" uid="uid://c3psn0i6alfd3" path="res://scripts/gameMechanics/part.gd" id="1_4qtyb"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_6kawv"]
 friction = 0.3
@@ -15,11 +15,12 @@ height = 4.0
 height = 4.0
 radius = 0.8
 
-[node name="PartBase" type="RigidBody3D" unique_id=1947586079]
-mass = 500.0
+[node name="FuelTank" type="RigidBody3D" unique_id=1947586076]
+mass = 40.0
 physics_material_override = SubResource("PhysicsMaterial_6kawv")
 continuous_cd = true
-script = ExtResource("1_rnalf")
+script = ExtResource("1_4qtyb")
+is_frozen = null
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=587118560]
 mesh = SubResource("CylinderMesh_yvgkx")

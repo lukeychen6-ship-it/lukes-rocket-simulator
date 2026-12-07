@@ -11,32 +11,39 @@ var occupied_ports: Array[Marker3D] = []
 var snap_threshold := 4.0
 var unsnap_threshold := 6.0
 var fuel_tank_count := 0
-var engine_count := 0
+var placement_history: Array[Dictionary] = []
 
+@export var engine_count := 0
 @onready var camera := get_viewport().get_camera_3d()
 @onready var assembly_manager = get_tree().get_root().find_child("AssemblyManager", true, false)
 @onready var sound_manager = get_tree().get_root().find_child("SoundManager", true, false)
-
+@onready var controller = get_tree().get_root().find_child("RocketController", true, false)
 
 func _ready() -> void:
 	print("✅ BuildManager ready. Camera:", camera != null)
 
 
 func _input(event: InputEvent) -> void:
+	if controller.is_launched:
+		return
+		
+	if event.is_action_pressed("undo"):
+		undo_last_part()
+		
 	# Select parts with 1, 2, 3
-	if event.is_action_pressed("select_1") and parts_palette.size() > 0:
-		selected_part_type = parts_palette[0]
-		print("✅ SELECTED: FuelTank")
-		create_ghost()
-
-	if event.is_action_pressed("select_2") and parts_palette.size() > 1:
-		selected_part_type = parts_palette[1]
-		print("✅ SELECTED: NoseCone")
-		create_ghost()
-
-	if event.is_action_pressed("select_3") and parts_palette.size() > 2:
+	if event.is_action_pressed("select_1") and parts_palette.size() > 2:
 		selected_part_type = parts_palette[2]
 		print("✅ SELECTED: Engine")
+		create_ghost()
+
+	if event.is_action_pressed("select_2") and parts_palette.size() > 0:
+		selected_part_type = parts_palette[0]
+		print("✅ SELECTED: Fuel Tank")
+		create_ghost()
+
+	if event.is_action_pressed("select_3") and parts_palette.size() > 1:
+		selected_part_type = parts_palette[1]
+		print("✅ SELECTED: Nose Cone")
 		create_ghost()
 
 	if event.is_action_pressed("clear_part"):
@@ -207,6 +214,17 @@ func place_part() -> void:
 				print("Engine registered: ", new_part.name)
 				break
 
+	var is_fuel_tank = selected_part_type == parts_palette[0]
+	var is_engine = selected_part_type == parts_palette[2]
+
+	# Record what this placement changed so it can be undone
+	placement_history.append({
+		"part": new_part,
+		"port": snapped_to_port,
+		"is_fuel_tank": is_fuel_tank,
+		"is_engine": is_engine,
+	})
+
 	if snapped_to_port:
 		occupied_ports.append(snapped_to_port)
 
@@ -215,9 +233,40 @@ func place_part() -> void:
 	ghost_part.queue_free()
 	ghost_part = null
 
-	if selected_part_type == parts_palette[0]:
+	if is_fuel_tank:
 		fuel_tank_count += 1
-	if selected_part_type == parts_palette[2]:
+	if is_engine:
 		engine_count += 1
 	sound_manager.play_place()
 	print("✅ Part placed!")
+	
+func undo_last_part() -> void:
+	if controller.is_launched or placement_history.is_empty():
+		return
+
+	var entry = placement_history.pop_back()
+	var part = entry["part"]
+
+	# The part may already be gone (e.g. a scene reload or a loaded save)
+	if not is_instance_valid(part):
+		return
+
+	# Unregister from the controller
+	controller.parts.erase(part)
+	controller.engines.erase(part)
+
+	# queue_free() waits until the end of the frame, so leave the group now.
+	# Otherwise the snap search could still find this part's ports.
+	part.remove_from_group("rocket_parts")
+
+	# Free the port this part was snapped to so something else can attach there
+	if entry["port"]:
+		occupied_ports.erase(entry["port"])
+
+	if entry["is_fuel_tank"]:
+		fuel_tank_count -= 1
+	if entry["is_engine"]:
+		engine_count -= 1
+
+	part.queue_free()
+	print("↩️ Undid last part")
